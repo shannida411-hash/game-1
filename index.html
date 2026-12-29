@@ -61,9 +61,11 @@
 
       <!-- Level Complete Overlay -->
       <section id="screen-level-complete" class="overlay hidden">
-        <div class="panel">
+        <div class="panel panel-win">
+          <div id="complete-stars" class="result-stars">★★★</div>
           <h2 id="complete-title">Level Complete!</h2>
-          <p id="complete-summary" class="subtitle"></p>
+          <p id="complete-message" class="result-message"></p>
+          <div id="complete-summary" class="stats-grid"></div>
           <div class="btn-row">
             <button id="btn-next-level" class="btn btn-primary">Next Level</button>
             <button id="btn-replay-level" class="btn">Replay</button>
@@ -73,9 +75,11 @@
 
       <!-- Game Over Overlay -->
       <section id="screen-gameover" class="overlay hidden">
-        <div class="panel">
+        <div class="panel panel-lose">
+          <div class="result-stars stars-lose">☆☆☆</div>
           <h2>Shift Failed</h2>
-          <p id="gameover-summary" class="subtitle"></p>
+          <p id="gameover-message" class="result-message"></p>
+          <div id="gameover-summary" class="stats-grid"></div>
           <div class="btn-row">
             <button id="btn-retry" class="btn btn-primary">Try Again</button>
             <button id="btn-gameover-menu" class="btn">Main Menu</button>

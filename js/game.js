@@ -58,7 +58,11 @@ class Game {
       visitors: document.getElementById("hud-visitors"),
       rating: document.getElementById("hud-rating"),
       toolbarHint: document.getElementById("toolbar-hint"),
+      completeStars: document.getElementById("complete-stars"),
+      completeTitle: document.getElementById("complete-title"),
+      completeMessage: document.getElementById("complete-message"),
       completeSummary: document.getElementById("complete-summary"),
+      gameoverMessage: document.getElementById("gameover-message"),
       gameoverSummary: document.getElementById("gameover-summary"),
       toolSlots: document.querySelectorAll(".tool-slot")
     };
@@ -317,8 +321,7 @@ class Game {
         if (this.rating <= 0) {
           this.audio.stopMusic();
           this.audio.playLose();
-          this.ui.gameoverSummary.textContent =
-            `Zoo Rating dropped to 0! Score: ${this.score} / ${level.targetScore}`;
+          this._showLoseScreen(level, avgHappy, "Zoo Rating dropped to 0! Keep a closer eye on hungry or dirty habitats.");
           this.setMode("gameOver");
           this.updateHUD();
           return;
@@ -338,23 +341,23 @@ class Game {
       avgHappy >= level.minHappiness;
     if (trainingComplete || (level.duration > 0 && this.timeLeft <= 0)) {
       if (this.score >= level.targetScore && avgHappy >= level.minHappiness) {
-        let bonusText = "";
         if (this.neglectWarnings === 0) {
           this.score += CONFIG.SCORING.PERFECT_KEEPER;
-          bonusText = ` | Perfect Keeper +${CONFIG.SCORING.PERFECT_KEEPER}`;
         }
         if (this.score > this.highScore) {
           this.highScore = this.score;
           localStorage.setItem("zookeeper_high_score", String(this.highScore));
         }
-        this.ui.completeSummary.textContent =
-          `Score: ${this.score} (Best: ${this.highScore}) | Fed: ${this.scoreStats.fed} | Cleaned: ${this.scoreStats.cleaned} | Happy Visitors: ${this.scoreStats.happyVisitors}${bonusText}`;
+        this._showWinScreen(level, avgHappy);
         this.audio.stopMusic();
         this.audio.playWin();
         this.setMode("levelComplete");
       } else {
-        this.ui.gameoverSummary.textContent =
-          `Score: ${this.score} / ${level.targetScore} (Best: ${this.highScore}) | Penalties: ${this.scoreStats.penalties} | Happiness: ${Math.round(avgHappy)}%`;
+        this._showLoseScreen(
+          level,
+          avgHappy,
+          "Time ran out before reaching all goals. Prioritize hungry enclosures and dirty habitats!"
+        );
         this.audio.stopMusic();
         this.audio.playLose();
         this.setMode("gameOver");
@@ -623,6 +626,35 @@ class Game {
       y >= rect.y - margin &&
       y <= rect.y + rect.h + margin
     );
+  }
+
+  _showWinScreen(level, avgHappy) {
+    const stars = this.neglectWarnings === 0 && avgHappy >= 75 ? 3 : avgHappy >= 65 ? 2 : 1;
+    this.ui.completeStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    this.ui.completeTitle.textContent = `Level ${level.id} Complete!`;
+    this.ui.completeMessage.textContent =
+      stars === 3
+        ? "Perfect Keeper! Flawless zoo management with zero neglect warnings!"
+        : stars === 2
+          ? "Great job! Your animals and visitors stayed happy."
+          : "Level cleared! Keep balancing feeding and cleaning for 3 stars.";
+
+    this.ui.completeSummary.innerHTML = `
+      <div class="stat-card"><span class="stat-label">Final Score</span><span class="stat-value">${this.score} pts</span></div>
+      <div class="stat-card"><span class="stat-label">Best Score</span><span class="stat-value">${this.highScore} pts</span></div>
+      <div class="stat-card"><span class="stat-label">Level Status</span><span class="stat-value">Passed (${Math.round(avgHappy)}% Happy)</span></div>
+      <div class="stat-card"><span class="stat-label">Fed / Cleaned</span><span class="stat-value">${this.scoreStats.fed} / ${this.scoreStats.cleaned}</span></div>
+    `;
+  }
+
+  _showLoseScreen(level, avgHappy, reason) {
+    this.ui.gameoverMessage.textContent = reason;
+    this.ui.gameoverSummary.innerHTML = `
+      <div class="stat-card"><span class="stat-label">Final Score</span><span class="stat-value">${this.score} / ${level.targetScore}</span></div>
+      <div class="stat-card"><span class="stat-label">Best Score</span><span class="stat-value">${this.highScore} pts</span></div>
+      <div class="stat-card"><span class="stat-label">Level Status</span><span class="stat-value">Level ${level.id} Failed</span></div>
+      <div class="stat-card"><span class="stat-label">Penalties / Happy</span><span class="stat-value">${this.scoreStats.penalties} / ${Math.round(avgHappy)}%</span></div>
+    `;
   }
 
   getTutorialText() {
