@@ -46,7 +46,9 @@ class Game {
       score: document.getElementById("hud-score"),
       target: document.getElementById("hud-target"),
       coins: document.getElementById("hud-coins"),
-      happiness: document.getElementById("hud-happiness"),
+      food: document.getElementById("hud-food"),
+      habitat: document.getElementById("hud-habitat"),
+      visitors: document.getElementById("hud-visitors"),
       rating: document.getElementById("hud-rating"),
       completeSummary: document.getElementById("complete-summary"),
       gameoverSummary: document.getElementById("gameover-summary"),
@@ -284,13 +286,43 @@ class Game {
 
   updateHUD() {
     const level = CONFIG.LEVELS[this.levelIndex];
+    const timeVal = Math.ceil(this.timeLeft);
     this.ui.level.textContent = `${level.id} - ${level.name}`;
-    this.ui.time.textContent = Math.ceil(this.timeLeft);
+    this.ui.time.textContent = timeVal;
+    this.ui.time.classList.toggle("hud-urgent", timeVal <= 15);
     this.ui.score.textContent = this.score;
     this.ui.target.textContent = level.targetScore;
     this.ui.coins.textContent = this.coins;
-    this.ui.happiness.textContent = Math.round(this.getAverageHappiness());
     this.ui.rating.textContent = this.rating;
+
+    // Animal food supply indicator
+    if (this.player.carryingFood === "herbivore") {
+      this.ui.food.textContent = "Herbivore";
+      this.ui.food.className = "hud-pill hud-good";
+    } else if (this.player.carryingFood === "carnivore") {
+      this.ui.food.textContent = "Carnivore";
+      this.ui.food.className = "hud-pill hud-bad";
+    } else {
+      this.ui.food.textContent = "None";
+      this.ui.food.className = "hud-pill hud-empty";
+    }
+
+    // Average habitat cleanliness
+    const avgHabitat =
+      this.enclosures.length === 0
+        ? 100
+        : Math.round(
+            this.enclosures.reduce((acc, e) => acc + e.cleanliness, 0) / this.enclosures.length
+          );
+    this.ui.habitat.textContent = `${avgHabitat}%`;
+    this.ui.habitat.className =
+      "hud-pill " + (avgHabitat >= 70 ? "hud-good" : avgHabitat >= 45 ? "hud-warn" : "hud-bad");
+
+    // Visitor satisfaction (based on average animal happiness)
+    const visitorSat = Math.round(this.getAverageHappiness());
+    this.ui.visitors.textContent = `${visitorSat}%`;
+    this.ui.visitors.className =
+      "hud-pill " + (visitorSat >= 70 ? "hud-good" : visitorSat >= 50 ? "hud-warn" : "hud-bad");
   }
 
   _addPopup(text, x, y, color = "#fff8e1") {

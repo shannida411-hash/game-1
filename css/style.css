@@ -69,6 +69,41 @@ body {
   margin-right: 4px;
 }
 
+.hud-val {
+  font-weight: 700;
+}
+
+.hud-val.hud-urgent {
+  color: #ff6b6b;
+}
+
+.hud-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0e1a0f;
+}
+
+.hud-good {
+  background: #66bb6a;
+}
+
+.hud-warn {
+  background: #ffd166;
+}
+
+.hud-bad {
+  background: #ef5350;
+  color: #fff;
+}
+
+.hud-empty {
+  background: #3b4d3e;
+  color: var(--text-muted);
+}
+
 .hud-btn {
   background: #283d2c;
   color: var(--text-light);
