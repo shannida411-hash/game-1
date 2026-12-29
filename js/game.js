@@ -19,6 +19,7 @@ class Game {
     this.enclosures = [];
     this.foodStations = [];
     this.visitors = [];
+    this.popups = [];
 
     this._lastTime = 0;
     this._rafId = null;
@@ -74,6 +75,7 @@ class Game {
     this.enclosures = level.enclosures.map((def) => new Enclosure(def));
     this.foodStations = level.foodStations.map((st) => ({ ...st }));
     this.visitors = [];
+    this.popups = [];
 
     this.setMode("playing");
     this.updateHUD();
@@ -129,6 +131,21 @@ class Game {
       height: this.canvas.height
     });
 
+    // Interactions (E / Space / Canvas Click)
+    const clicked = this.input.consumeClick();
+    if (this.input.wasPressed("KeyE") || this.input.wasPressed("Space") || clicked) {
+      this._handleInteract(clicked);
+    }
+
+    // Update floating popups
+    for (let i = this.popups.length - 1; i >= 0; i--) {
+      this.popups[i].y -= 28 * dt;
+      this.popups[i].life -= dt;
+      if (this.popups[i].life <= 0) {
+        this.popups.splice(i, 1);
+      }
+    }
+
     // Animal needs decay
     for (const enc of this.enclosures) {
       for (const animal of enc.animals) {
@@ -176,12 +193,85 @@ class Game {
     this.ui.rating.textContent = this.rating;
   }
 
+  _addPopup(text, x, y, color = "#fff8e1") {
+    this.popups.push({ text, x, y, color, life: 1.25 });
+  }
+
+  _handleInteract(clickPos) {
+    const px = this.player.x;
+    const py = this.player.y;
+
+    // 1. Check nearby food stations to collect food
+    for (const st of this.foodStations) {
+      const distPlayer = Math.hypot(px - st.x, py - st.y);
+      const distClick = clickPos ? Math.hypot(clickPos.x - st.x, clickPos.y - st.y) : Infinity;
+      if (distPlayer <= 65 || (distClick <= 42 && distPlayer <= 160)) {
+        this.player.carryingFood = st.foodType;
+        const label = st.foodType === "carnivore" ? "Carnivore Food" : "Herbivore Food";
+        this._addPopup(`Picked up ${label}`, st.x, st.y - 30, "#c8ffbe");
+        return;
+      }
+    }
+
+    // 2. Check enclosures to deliver food to animals
+    if (this.player.tool === "food") {
+      for (const enc of this.enclosures) {
+        const nearPlayer = this._isNearRect(px, py, enc, 46);
+        const insideClick =
+          clickPos &&
+          clickPos.x >= enc.x &&
+          clickPos.x <= enc.x + enc.w &&
+          clickPos.y >= enc.y &&
+          clickPos.y <= enc.y + enc.h;
+
+        if (nearPlayer || (insideClick && this._isNearRect(px, py, enc, 110))) {
+          if (!this.player.carryingFood) {
+            this._addPopup("Get food at a stall!", px, py - 38, "#ffd166");
+            return;
+          }
+
+          // Find hungriest animal in this enclosure
+          const target = [...enc.animals].sort((a, b) => a.hunger - b.hunger)[0];
+          if (!target) return;
+
+          if (target.foodType !== this.player.carryingFood) {
+            const needed = target.foodType === "carnivore" ? "Carnivore" : "Herbivore";
+            this._addPopup(`${target.species} needs ${needed} food!`, target.x, target.y - 34, "#ff6b6b");
+            return;
+          }
+
+          if (target.hunger >= 95) {
+            this._addPopup(`${target.species} is full!`, target.x, target.y - 34, "#e0e0e0");
+            return;
+          }
+
+          target.hunger = Math.min(100, target.hunger + 45);
+          target.happiness = Math.min(100, target.happiness + 18);
+          this.score += CONFIG.SCORING.FEED_ANIMAL;
+          this.player.carryingFood = null;
+          this._addPopup(`+${CONFIG.SCORING.FEED_ANIMAL} Fed ${target.species}!`, target.x, target.y - 36, "#a5ff8a");
+          return;
+        }
+      }
+    }
+  }
+
+  _isNearRect(x, y, rect, margin) {
+    return (
+      x >= rect.x - margin &&
+      x <= rect.x + rect.w + margin &&
+      y >= rect.y - margin &&
+      y <= rect.y + rect.h + margin
+    );
+  }
+
   render() {
     this.renderer.render({
       player: this.player,
       enclosures: this.enclosures,
       foodStations: this.foodStations,
-      visitors: this.visitors
+      visitors: this.visitors,
+      popups: this.popups
     });
   }
 }

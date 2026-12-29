@@ -72,6 +72,11 @@ class Renderer {
 
     // Player
     this._drawPlayer(state.player);
+
+    // Floating feedback popups
+    if (state.popups) {
+      this._drawPopups(state.popups);
+    }
   }
 
   _drawGrassBackground() {
@@ -305,7 +310,7 @@ class Renderer {
     ctx.textAlign = "center";
     ctx.fillText(animal.species, animal.x, animal.y + 27);
 
-    // Hunger bar above animal
+    // Hunger bar above animal + food requirement dot (green=herbivore, red=carnivore)
     const barW = 30;
     const barH = 4;
     const barY = animal.species === "Giraffe" ? animal.y - 40 : animal.y - 26;
@@ -313,6 +318,15 @@ class Renderer {
     ctx.fillRect(animal.x - barW / 2, barY, barW, barH);
     ctx.fillStyle = animal.hunger > 40 ? "#4caf50" : "#e53935";
     ctx.fillRect(animal.x - barW / 2, barY, barW * (animal.hunger / 100), barH);
+
+    // Food requirement indicator dot
+    ctx.beginPath();
+    ctx.arc(animal.x + barW / 2 + 6, barY + 2, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = animal.foodType === "carnivore" ? "#e53935" : "#66bb6a";
+    ctx.fill();
+    ctx.strokeStyle = "#1d2b1f";
+    ctx.lineWidth = 1;
+    ctx.stroke();
   }
 
   _drawLionSprite(ctx, sway) {
@@ -732,6 +746,23 @@ class Renderer {
 
     ctx.restore();
 
+    // Carried food indicator beside keeper
+    if (player.carryingFood) {
+      const fx = player.x + 18 * player.facing;
+      const fy = player.y - 4 - bob;
+      ctx.fillStyle = player.carryingFood === "carnivore" ? "#e53935" : "#4caf50";
+      ctx.beginPath();
+      ctx.arc(fx, fy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#1d2b1f";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 8px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(player.carryingFood === "carnivore" ? "M" : "H", fx, fy + 3);
+    }
+
     // Small label above keeper
     ctx.fillStyle = "rgba(29, 43, 31, 0.8)";
     ctx.fillRect(player.x - 24, player.y - 42, 48, 14);
@@ -739,5 +770,20 @@ class Renderer {
     ctx.font = "bold 9px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("KEEPER", player.x, player.y - 32);
+  }
+
+  _drawPopups(popups) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = "bold 13px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    for (const p of popups) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+      ctx.fillText(p.text, p.x + 1, p.y + 1);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.restore();
   }
 }
