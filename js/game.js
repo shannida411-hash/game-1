@@ -136,9 +136,11 @@ class Game {
 
   togglePause() {
     if (this.mode === "playing") {
+      this.audio.stopMusic();
       this.setMode("paused");
     } else if (this.mode === "paused") {
       this.setMode("playing");
+      this.audio.startMusic();
     }
   }
 
