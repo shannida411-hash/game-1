@@ -116,12 +116,58 @@ class Enclosure {
     this.foodType = def.foodType;
     this.capacity = def.capacity;
     this.waste = [];
+    this.wasteTimer = 10 + Math.random() * 10;
+    this.cleanliness = 100;
     this.animals = def.animals.map((a, idx) => {
       const spacing = this.w / (def.animals.length + 1);
       const ax = this.x + spacing * (idx + 1);
       const ay = this.y + this.h * 0.56 + (idx % 2 === 0 ? -6 : 8);
       return new Animal(a.species, a.color, a.foodType, ax, ay, this);
     });
+  }
+
+  update(dt, decayMultiplier) {
+    // Spawn waste periodically up to 3 piles
+    this.wasteTimer -= dt * decayMultiplier;
+    if (this.wasteTimer <= 0 && this.waste.length < 3 && this.animals.length > 0) {
+      this.waste.push({
+        x: this.x + 38 + Math.random() * (this.w - 92),
+        y: this.y + 48 + Math.random() * (this.h - 80)
+      });
+      this.wasteTimer = 16 + Math.random() * 10;
+    }
+
+    // Update cleanliness based on waste count
+    const targetClean = Math.max(0, 100 - this.waste.length * 28);
+    this.cleanliness += (targetClean - this.cleanliness) * Math.min(1, dt * 0.8);
+
+    // Extra hygiene decay when dirty
+    if (this.waste.length > 0) {
+      for (const a of this.animals) {
+        a.hygiene = Math.max(0, a.hygiene - this.waste.length * 0.65 * dt);
+      }
+    }
+  }
+
+  getCondition() {
+    const avgHunger =
+      this.animals.length === 0
+        ? 100
+        : this.animals.reduce((acc, a) => acc + a.hunger, 0) / this.animals.length;
+    const avgHappiness = this.getAverageHappiness();
+    const warnings = [];
+    if (this.waste.length >= 2 || this.cleanliness < 55) warnings.push("DIRTY");
+    if (avgHunger < 40) warnings.push("HUNGRY");
+    if (this.animals.length > this.capacity) warnings.push("CROWDED");
+    if (this.animals.some((a) => a.foodType !== this.foodType)) warnings.push("UNSUITABLE");
+
+    return {
+      cleanliness: Math.round(this.cleanliness),
+      avgHunger: Math.round(avgHunger),
+      avgHappiness: Math.round(avgHappiness),
+      warnings,
+      needsAttention: warnings.length > 0
+    };
   }
 
   getAverageHappiness() {

@@ -229,7 +229,15 @@ class Renderer {
     ctx.arc(enc.x + 42, enc.y + enc.h - 20, 10, 0, Math.PI * 2);
     ctx.fill();
 
-    // Wooden fence border
+    // Wooden fence border (pulses red/amber if habitat needs attention)
+    const condition = enc.getCondition();
+    if (condition.needsAttention) {
+      const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.008);
+      ctx.strokeStyle = `rgba(255, 82, 82, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 7;
+      ctx.strokeRect(enc.x - 2, enc.y - 2, enc.w + 4, enc.h + 4);
+    }
+
     ctx.strokeStyle = CONFIG.COLORS.FENCE;
     ctx.lineWidth = 6;
     ctx.strokeRect(enc.x, enc.y, enc.w, enc.h);
@@ -246,13 +254,46 @@ class Renderer {
       ctx.fillRect(enc.x + enc.w - 4, y - 4, 8, 8);
     }
 
-    // Enclosure nameplate
-    ctx.fillStyle = "rgba(29, 43, 31, 0.8)";
-    ctx.fillRect(enc.x + 8, enc.y + 8, Math.min(150, enc.w - 16), 20);
+    // Enclosure nameplate + habitat condition status
+    const labelW = Math.min(enc.w - 16, 210);
+    ctx.fillStyle = "rgba(29, 43, 31, 0.84)";
+    ctx.fillRect(enc.x + 8, enc.y + 8, labelW, 20);
     ctx.fillStyle = "#f2f7f2";
     ctx.font = "bold 11px Segoe UI, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(enc.name, enc.x + 14, enc.y + 22);
+
+    // Cleanliness percentage pill on top right of enclosure
+    ctx.fillStyle = condition.cleanliness >= 60 ? "rgba(46, 125, 50, 0.85)" : "rgba(198, 40, 40, 0.9)";
+    ctx.fillRect(enc.x + enc.w - 58, enc.y + 8, 50, 20);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 10px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`${condition.cleanliness}%`, enc.x + enc.w - 33, enc.y + 22);
+
+    // Warning badge when enclosure needs attention
+    if (condition.needsAttention) {
+      const warnText = `! ${condition.warnings[0]}`;
+      ctx.fillStyle = "#e53935";
+      ctx.fillRect(enc.x + 8, enc.y + 32, 74, 17);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 10px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(warnText, enc.x + 45, enc.y + 44);
+    }
+
+    // Waste piles inside enclosure
+    for (const pile of enc.waste) {
+      ctx.fillStyle = "#5d4037";
+      ctx.beginPath();
+      ctx.arc(pile.x, pile.y + 2, 7, 0, Math.PI * 2);
+      ctx.arc(pile.x + 4, pile.y - 2, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#3e2723";
+      ctx.beginPath();
+      ctx.arc(pile.x - 2, pile.y - 1, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Animals
     for (const animal of enc.animals) {

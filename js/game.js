@@ -146,8 +146,9 @@ class Game {
       }
     }
 
-    // Animal needs decay
+    // Enclosure habitat & animal needs update
     for (const enc of this.enclosures) {
+      enc.update(dt, level.decayMultiplier);
       for (const animal of enc.animals) {
         animal.update(dt, level.decayMultiplier);
       }
@@ -250,6 +251,46 @@ class Game {
           this.score += CONFIG.SCORING.FEED_ANIMAL;
           this.player.carryingFood = null;
           this._addPopup(`+${CONFIG.SCORING.FEED_ANIMAL} Fed ${target.species}!`, target.x, target.y - 36, "#a5ff8a");
+          return;
+        }
+      }
+    }
+
+    // 3. Broom tool: clean waste inside nearby enclosure
+    if (this.player.tool === "broom") {
+      for (const enc of this.enclosures) {
+        const nearPlayer = this._isNearRect(px, py, enc, 46);
+        const insideClick =
+          clickPos &&
+          clickPos.x >= enc.x &&
+          clickPos.x <= enc.x + enc.w &&
+          clickPos.y >= enc.y &&
+          clickPos.y <= enc.y + enc.h;
+        if (nearPlayer || (insideClick && this._isNearRect(px, py, enc, 110))) {
+          if (enc.waste.length === 0) {
+            this._addPopup(`${enc.name} is clean!`, enc.x + enc.w / 2, enc.y + 36, "#e0e0e0");
+            return;
+          }
+          const pile = enc.waste.pop();
+          for (const a of enc.animals) {
+            a.hygiene = Math.min(100, a.hygiene + 28);
+          }
+          this.score += CONFIG.SCORING.CLEAN_WASTE;
+          this._addPopup(`+${CONFIG.SCORING.CLEAN_WASTE} Cleaned!`, pile.x, pile.y - 16, "#90eeff");
+          return;
+        }
+      }
+    }
+
+    // 4. Pet / Vet tool: cheer up least happy animal in nearby enclosure
+    if (this.player.tool === "pet") {
+      for (const enc of this.enclosures) {
+        const nearPlayer = this._isNearRect(px, py, enc, 46);
+        if (nearPlayer && enc.animals.length > 0) {
+          const target = [...enc.animals].sort((a, b) => a.happiness - b.happiness)[0];
+          target.happiness = Math.min(100, target.happiness + 20);
+          this.score += CONFIG.SCORING.PET_ANIMAL;
+          this._addPopup(`+${CONFIG.SCORING.PET_ANIMAL} Happy!`, target.x, target.y - 34, "#ffe082");
           return;
         }
       }
