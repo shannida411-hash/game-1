@@ -87,6 +87,22 @@ class Renderer {
     if (state.popups) {
       this._drawPopups(state.popups);
     }
+
+    // Level 1 tutorial guidance banner
+    if (state.tutorialText) {
+      ctx.fillStyle = "rgba(20, 32, 22, 0.88)";
+      ctx.beginPath();
+      ctx.roundRect(190, 12, 580, 28, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#f5c542";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fff8e1";
+      ctx.font = "bold 12px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(state.tutorialText, 480, 30);
+    }
   }
 
   _drawGrassBackground() {

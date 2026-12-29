@@ -26,6 +26,7 @@ class Game {
     this.careStreakTimer = 0;
     this.neglectCooldown = 0;
     this.neglectWarnings = 0;
+    this.tutorialMoved = false;
     this.popups = [];
 
     this._lastTime = 0;
@@ -52,6 +53,7 @@ class Game {
       habitat: document.getElementById("hud-habitat"),
       visitors: document.getElementById("hud-visitors"),
       rating: document.getElementById("hud-rating"),
+      toolbarHint: document.getElementById("toolbar-hint"),
       completeSummary: document.getElementById("complete-summary"),
       gameoverSummary: document.getElementById("gameover-summary"),
       toolSlots: document.querySelectorAll(".tool-slot")
@@ -92,6 +94,7 @@ class Game {
     this.careStreakTimer = 0;
     this.neglectCooldown = 0;
     this.neglectWarnings = 0;
+    this.tutorialMoved = false;
     this.popups = [];
 
     this.setMode("playing");
@@ -153,6 +156,7 @@ class Game {
       width: this.canvas.width,
       height: this.canvas.height
     });
+    if (this.player.isMoving) this.tutorialMoved = true;
 
     // Interactions (E / Space / Canvas Click)
     const clicked = this.input.consumeClick();
@@ -349,6 +353,12 @@ class Game {
     this.ui.visitors.textContent = `${visitorSat}%`;
     this.ui.visitors.className =
       "hud-pill " + (visitorSat >= 70 ? "hud-good" : visitorSat >= 50 ? "hud-warn" : "hud-bad");
+
+    // Sync toolbar hint with Level 1 tutorial or Level 2 tip
+    if (this.ui.toolbarHint) {
+      this.ui.toolbarHint.textContent =
+        this.getTutorialText() || "Match Herbivore/Carnivore food and keep habitats clean!";
+    }
   }
 
   _addPopup(text, x, y, color = "#fff8e1") {
@@ -465,6 +475,23 @@ class Game {
     );
   }
 
+  getTutorialText() {
+    const level = CONFIG.LEVELS[this.levelIndex];
+    if (level.id !== 1) return "";
+    if (!this.tutorialMoved) {
+      return "Step 1/4: Move the keeper using WASD or Arrow Keys.";
+    }
+    if (this.scoreStats.fed === 0) {
+      return this.player.carryingFood
+        ? "Step 2/4: Walk to an enclosure and press E/Space to feed!"
+        : "Step 2/4: Walk to the Herbivore Food stall and press E/Space.";
+    }
+    if (this.scoreStats.cleaned === 0) {
+      return "Step 3/4: Press 2 (Broom), then E/Space at a dirty enclosure to clean.";
+    }
+    return "Step 4/4: Keep animals happy for visitors! Reach 150 pts to win.";
+  }
+
   render() {
     this.renderer.render({
       player: this.player,
@@ -472,7 +499,8 @@ class Game {
       foodStations: this.foodStations,
       visitors: this.visitors,
       maxVisitors: this.maxVisitors,
-      popups: this.popups
+      popups: this.popups,
+      tutorialText: this.getTutorialText()
     });
   }
 }
