@@ -260,3 +260,46 @@ class Visitor {
     this.y = Math.max(314, Math.min(536, this.y + vy * dt));
   }
 }
+
+class Blocker {
+  constructor(def) {
+    this.startX = def.startX;
+    this.startY = def.startY;
+    this.endX = def.endX;
+    this.endY = def.endY;
+    this.x = def.startX;
+    this.y = def.startY;
+    this.w = def.w || 46;
+    this.h = def.h || 26;
+    this.speed = def.speed || 90;
+    this.dir = 1; // 1 toward end, -1 toward start
+  }
+
+  update(dt) {
+    const tx = this.dir === 1 ? this.endX : this.startX;
+    const ty = this.dir === 1 ? this.endY : this.startY;
+    const dx = tx - this.x;
+    const dy = ty - this.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist <= this.speed * dt + 2) {
+      this.x = tx;
+      this.y = ty;
+      this.dir *= -1;
+      return;
+    }
+
+    this.x += (dx / dist) * this.speed * dt;
+    this.y += (dy / dist) * this.speed * dt;
+  }
+
+  collidesCircle(cx, cy, r) {
+    const halfW = this.w / 2;
+    const halfH = this.h / 2;
+    const closestX = Math.max(this.x - halfW, Math.min(cx, this.x + halfW));
+    const closestY = Math.max(this.y - halfH, Math.min(cy, this.y + halfH));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return dx * dx + dy * dy < r * r;
+  }
+}

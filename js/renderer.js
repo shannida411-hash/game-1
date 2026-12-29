@@ -65,6 +65,13 @@ class Renderer {
     this._drawFlowers();
     this._drawTrees();
 
+    // Moving blockers / maintenance carts (Level 2)
+    if (state.blockers) {
+      for (const b of state.blockers) {
+        this._drawBlocker(b);
+      }
+    }
+
     // Visitors (if any)
     for (const v of state.visitors) {
       this._drawVisitor(v);
@@ -726,6 +733,36 @@ class Renderer {
       ctx.arc(f.x, f.y, 1.4, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  _drawBlocker(b) {
+    const ctx = this.ctx;
+    const left = b.x - b.w / 2;
+    const top = b.y - b.h / 2;
+
+    // Shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+    ctx.fillRect(left + 3, top + 4, b.w, b.h);
+
+    // Cart body
+    ctx.fillStyle = "#f57c00";
+    ctx.beginPath();
+    ctx.roundRect(left, top, b.w, b.h, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#3e2723";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Hazard stripe
+    ctx.fillStyle = "#212121";
+    ctx.fillRect(left + 6, top + b.h / 2 - 3, b.w - 12, 6);
+
+    // Wheels
+    ctx.fillStyle = "#111";
+    ctx.fillRect(left + 6, top - 3, 10, 4);
+    ctx.fillRect(left + b.w - 16, top - 3, 10, 4);
+    ctx.fillRect(left + 6, top + b.h - 1, 10, 4);
+    ctx.fillRect(left + b.w - 16, top + b.h - 1, 10, 4);
   }
 
   _drawVisitor(v) {

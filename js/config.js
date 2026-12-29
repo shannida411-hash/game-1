@@ -148,6 +148,10 @@ const CONFIG = {
       foodStations: [
         { id: "herb_station", label: "Herbivore Food", x: 200, y: 465, foodType: "herbivore", color: "#4caf50" },
         { id: "carn_station", label: "Carnivore Food", x: 760, y: 465, foodType: "carnivore", color: "#d9534f" }
+      ],
+      blockers: [
+        { startX: 110, startY: 340, endX: 850, endY: 340, w: 46, h: 24, speed: 95 },
+        { startX: 700, startY: 445, endX: 260, endY: 445, w: 44, h: 24, speed: 80 }
       ]
     }
   ]

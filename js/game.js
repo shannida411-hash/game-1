@@ -21,6 +21,8 @@ class Game {
     this.enclosures = [];
     this.foodStations = [];
     this.visitors = [];
+    this.blockers = [];
+    this.blockerHitCooldown = 0;
     this.visitorSpawnTimer = 3;
     this.maxVisitors = 6;
     this.careStreakTimer = 0;
@@ -89,6 +91,8 @@ class Game {
     this.enclosures = level.enclosures.map((def) => new Enclosure(def));
     this.foodStations = level.foodStations.map((st) => ({ ...st }));
     this.visitors = [];
+    this.blockers = (level.blockers || []).map((b) => new Blocker(b));
+    this.blockerHitCooldown = 0;
     this.visitorSpawnTimer = 2.5;
     this.maxVisitors = level.maxVisitors || (level.id === 1 ? 6 : 12);
     this.careStreakTimer = 0;
@@ -170,6 +174,34 @@ class Game {
       this.popups[i].life -= dt;
       if (this.popups[i].life <= 0) {
         this.popups.splice(i, 1);
+      }
+    }
+
+    // Moving blockers update & collision detection (Level 2)
+    if (this.blockerHitCooldown > 0) this.blockerHitCooldown -= dt;
+    for (const blocker of this.blockers) {
+      blocker.update(dt);
+
+      // Player collision
+      if (blocker.collidesCircle(this.player.x, this.player.y, this.player.radius)) {
+        const pushY = this.player.y < blocker.y ? -1 : 1;
+        this.player.y = Math.max(
+          this.player.radius,
+          Math.min(this.canvas.height - this.player.radius, this.player.y + pushY * 22)
+        );
+        if (this.blockerHitCooldown <= 0) {
+          this.blockerHitCooldown = 1.2;
+          this.score = Math.max(0, this.score - 10);
+          this._addPopup("Watch out! -10", this.player.x, this.player.y - 34, "#ff8a65");
+        }
+      }
+
+      // Visitor collision avoidance
+      for (const v of this.visitors) {
+        if (blocker.collidesCircle(v.x, v.y, v.radius + 4)) {
+          const pushY = v.y < blocker.y ? -1 : 1;
+          v.y = Math.max(314, Math.min(536, v.y + pushY * 18));
+        }
       }
     }
 
@@ -523,6 +555,7 @@ class Game {
       foodStations: this.foodStations,
       visitors: this.visitors,
       maxVisitors: this.maxVisitors,
+      blockers: this.blockers,
       popups: this.popups,
       tutorialText: this.getTutorialText()
     });
