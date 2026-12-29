@@ -32,11 +32,11 @@ const CONFIG = {
   LEVELS: [
     {
       id: 1,
-      name: "Sunny Meadow",
-      duration: 90,
-      targetScore: 300,
-      minHappiness: 60,
-      decayMultiplier: 1.0,
+      name: "Sunny Meadow (Training)",
+      duration: 0, // 0 = no time limit (beginner training mode)
+      targetScore: 150,
+      minHappiness: 55,
+      decayMultiplier: 0.7,
       enclosures: [
         {
           id: "meadow",

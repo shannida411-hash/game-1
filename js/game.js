@@ -139,11 +139,13 @@ class Game {
 
     const level = CONFIG.LEVELS[this.levelIndex];
 
-    // Timer countdown
-    this.timeLeft = Math.max(0, this.timeLeft - dt);
-    if (!this.warnedLowTime && this.timeLeft <= 10 && this.timeLeft > 0) {
-      this.warnedLowTime = true;
-      this._addPopup("10 seconds left!", this.canvas.width / 2, 110, "#ff6b6b");
+    // Timer countdown (skip for untimed training Level 1)
+    if (level.duration > 0) {
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (!this.warnedLowTime && this.timeLeft <= 10 && this.timeLeft > 0) {
+        this.warnedLowTime = true;
+        this._addPopup("10 seconds left!", this.canvas.width / 2, 110, "#ff6b6b");
+      }
     }
 
     // Player movement
@@ -263,8 +265,9 @@ class Game {
       }
     }
 
-    // End of shift check
-    if (this.timeLeft <= 0) {
+    // End of shift check (timed levels end at 0; training level completes when goal is reached)
+    const trainingComplete = level.duration === 0 && this.score >= level.targetScore && avgHappy >= level.minHappiness;
+    if (trainingComplete || (level.duration > 0 && this.timeLeft <= 0)) {
       if (this.score >= level.targetScore && avgHappy >= level.minHappiness) {
         let bonusText = "";
         if (this.neglectWarnings === 0) {
@@ -302,12 +305,17 @@ class Game {
 
   updateHUD() {
     const level = CONFIG.LEVELS[this.levelIndex];
-    const timeVal = Math.ceil(this.timeLeft);
-    const mins = Math.floor(timeVal / 60);
-    const secs = String(timeVal % 60).padStart(2, "0");
     this.ui.level.textContent = `${level.id} - ${level.name}`;
-    this.ui.time.textContent = `${mins}:${secs}`;
-    this.ui.time.classList.toggle("hud-urgent", timeVal <= 15);
+    if (level.duration === 0) {
+      this.ui.time.textContent = "∞";
+      this.ui.time.classList.remove("hud-urgent");
+    } else {
+      const timeVal = Math.ceil(this.timeLeft);
+      const mins = Math.floor(timeVal / 60);
+      const secs = String(timeVal % 60).padStart(2, "0");
+      this.ui.time.textContent = `${mins}:${secs}`;
+      this.ui.time.classList.toggle("hud-urgent", timeVal <= 15);
+    }
     this.ui.score.textContent = this.score;
     this.ui.target.textContent = level.targetScore;
     this.ui.coins.textContent = this.coins;
