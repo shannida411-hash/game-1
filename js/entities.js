@@ -31,16 +31,26 @@ class Player {
 }
 
 class Animal {
-  constructor(species, color, foodType, x, y) {
+  constructor(species, color, foodType, x, y, enclosure) {
     this.species = species;
     this.color = color;
     this.foodType = foodType;
     this.x = x;
     this.y = y;
-    this.radius = 13;
+    this.homeX = x;
+    this.homeY = y;
+    this.radius = species === "Elephant" ? 20 : 16;
     this.hunger = 100;
     this.hygiene = 100;
     this.happiness = 100;
+
+    // Animation & gentle wandering state
+    this.animPhase = Math.random() * Math.PI * 2;
+    this.animSpeed = species === "Monkey" ? 4.2 : species === "Elephant" ? 1.8 : 2.6;
+    this.facing = Math.random() > 0.5 ? 1 : -1;
+    this.wanderDir = this.facing;
+    this.wanderSpeed = species === "Monkey" ? 28 : species === "Elephant" ? 10 : 16;
+    this.enclosure = enclosure || null;
   }
 
   update(dt, decayMultiplier) {
@@ -48,6 +58,27 @@ class Animal {
     this.hygiene = Math.max(0, this.hygiene - 0.8 * decayMultiplier * dt);
     const targetHappiness = (this.hunger + this.hygiene) / 2;
     this.happiness += (targetHappiness - this.happiness) * Math.min(1, dt * 0.5);
+
+    // Advance animation clock
+    this.animPhase += this.animSpeed * dt;
+
+    // Gentle pacing within enclosure bounds
+    if (this.enclosure) {
+      const minX = this.enclosure.x + 42;
+      const maxX = this.enclosure.x + this.enclosure.w - 64;
+      this.x += this.wanderDir * this.wanderSpeed * dt;
+      if (this.x <= minX) {
+        this.x = minX;
+        this.wanderDir = 1;
+        this.facing = 1;
+      } else if (this.x >= maxX) {
+        this.x = maxX;
+        this.wanderDir = -1;
+        this.facing = -1;
+      }
+      // Subtle vertical bob when moving
+      this.y = this.homeY + Math.sin(this.animPhase * 0.9) * (this.species === "Monkey" ? 6 : 2.5);
+    }
   }
 }
 
@@ -64,9 +95,10 @@ class Enclosure {
     this.capacity = def.capacity;
     this.waste = [];
     this.animals = def.animals.map((a, idx) => {
-      const ax = this.x + 60 + idx * 70;
-      const ay = this.y + this.h / 2 + (idx % 2 === 0 ? -10 : 15);
-      return new Animal(a.species, a.color, a.foodType, ax, ay);
+      const spacing = this.w / (def.animals.length + 1);
+      const ax = this.x + spacing * (idx + 1);
+      const ay = this.y + this.h * 0.56 + (idx % 2 === 0 ? -6 : 8);
+      return new Animal(a.species, a.color, a.foodType, ax, ay, this);
     });
   }
 

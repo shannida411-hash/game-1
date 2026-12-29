@@ -49,8 +49,8 @@ const CONFIG = {
           foodType: "herbivore",
           capacity: 3,
           animals: [
-            { species: "Rabbit", color: "#f5f5f5", foodType: "herbivore" },
-            { species: "Deer", color: "#c28e5c", foodType: "herbivore" }
+            { species: "Zebra", color: "#f5f5f5", foodType: "herbivore" },
+            { species: "Giraffe", color: "#f4b942", foodType: "herbivore" }
           ]
         },
         {
@@ -64,7 +64,8 @@ const CONFIG = {
           foodType: "herbivore",
           capacity: 3,
           animals: [
-            { species: "Deer", color: "#b57f4e", foodType: "herbivore" }
+            { species: "Elephant", color: "#90a4ae", foodType: "herbivore" },
+            { species: "Monkey", color: "#8d6e63", foodType: "herbivore" }
           ]
         }
       ],
@@ -82,7 +83,7 @@ const CONFIG = {
       enclosures: [
         {
           id: "savanna",
-          name: "Savanna",
+          name: "Savanna Plains",
           x: 60,
           y: 50,
           w: 260,
@@ -91,13 +92,13 @@ const CONFIG = {
           foodType: "herbivore",
           capacity: 3,
           animals: [
-            { species: "Deer", color: "#c28e5c", foodType: "herbivore" },
-            { species: "Deer", color: "#b57f4e", foodType: "herbivore" }
+            { species: "Zebra", color: "#f5f5f5", foodType: "herbivore" },
+            { species: "Giraffe", color: "#f4b942", foodType: "herbivore" }
           ]
         },
         {
           id: "jungle",
-          name: "Jungle",
+          name: "Monkey Jungle",
           x: 350,
           y: 50,
           w: 260,
@@ -111,22 +112,22 @@ const CONFIG = {
           ]
         },
         {
-          id: "pond",
-          name: "Duck Pond",
+          id: "elephant_yard",
+          name: "Elephant Yard",
           x: 640,
           y: 50,
           w: 260,
           h: 160,
-          color: "#4da6d6",
+          color: "#9ccc65",
           foodType: "herbivore",
           capacity: 3,
           animals: [
-            { species: "Duck", color: "#ffeb3b", foodType: "herbivore" }
+            { species: "Elephant", color: "#90a4ae", foodType: "herbivore" }
           ]
         },
         {
           id: "predator",
-          name: "Predator Den",
+          name: "Lion Den",
           x: 350,
           y: 260,
           w: 260,

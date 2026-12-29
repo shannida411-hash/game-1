@@ -251,28 +251,307 @@ class Renderer {
 
     // Animals
     for (const animal of enc.animals) {
-      ctx.beginPath();
-      ctx.arc(animal.x, animal.y, animal.radius, 0, Math.PI * 2);
-      ctx.fillStyle = animal.color;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#2b2b2b";
-      ctx.stroke();
-
-      // Species label
-      ctx.fillStyle = "#111";
-      ctx.font = "bold 10px Segoe UI, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(animal.species, animal.x, animal.y + 24);
-
-      // Hunger bar above animal
-      const barW = 28;
-      const barH = 4;
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
-      ctx.fillRect(animal.x - barW / 2, animal.y - 22, barW, barH);
-      ctx.fillStyle = animal.hunger > 40 ? "#4caf50" : "#e53935";
-      ctx.fillRect(animal.x - barW / 2, animal.y - 22, barW * (animal.hunger / 100), barH);
+      this._drawAnimal(animal);
     }
+  }
+
+  _drawAnimal(animal) {
+    const ctx = this.ctx;
+    const bob = Math.sin(animal.animPhase) * 2.2;
+    const sway = Math.cos(animal.animPhase * 1.3) * 3;
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(animal.x, animal.y + 15, animal.radius * 0.9, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(animal.x, animal.y + bob);
+    ctx.scale(animal.facing, 1);
+
+    switch (animal.species) {
+      case "Lion":
+        this._drawLionSprite(ctx, sway);
+        break;
+      case "Elephant":
+        this._drawElephantSprite(ctx, sway);
+        break;
+      case "Zebra":
+        this._drawZebraSprite(ctx, sway);
+        break;
+      case "Monkey":
+        this._drawMonkeySprite(ctx, sway, bob);
+        break;
+      case "Giraffe":
+        this._drawGiraffeSprite(ctx, sway);
+        break;
+      default:
+        ctx.beginPath();
+        ctx.arc(0, 0, animal.radius, 0, Math.PI * 2);
+        ctx.fillStyle = animal.color;
+        ctx.fill();
+        ctx.strokeStyle = "#2b2b2b";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        break;
+    }
+
+    ctx.restore();
+
+    // Species label
+    ctx.fillStyle = "#111";
+    ctx.font = "bold 10px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(animal.species, animal.x, animal.y + 27);
+
+    // Hunger bar above animal
+    const barW = 30;
+    const barH = 4;
+    const barY = animal.species === "Giraffe" ? animal.y - 40 : animal.y - 26;
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fillRect(animal.x - barW / 2, barY, barW, barH);
+    ctx.fillStyle = animal.hunger > 40 ? "#4caf50" : "#e53935";
+    ctx.fillRect(animal.x - barW / 2, barY, barW * (animal.hunger / 100), barH);
+  }
+
+  _drawLionSprite(ctx, sway) {
+    // Tail
+    ctx.strokeStyle = "#d49435";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-14, 2);
+    ctx.quadraticCurveTo(-24, -4 + sway, -22, -10 + sway);
+    ctx.stroke();
+    ctx.fillStyle = "#8d4916";
+    ctx.beginPath();
+    ctx.arc(-22, -10 + sway, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = "#e09f3e";
+    ctx.beginPath();
+    ctx.ellipse(-2, 4, 15, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mane
+    ctx.fillStyle = "#9c5221";
+    ctx.beginPath();
+    ctx.arc(10, -2, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#e8af4f";
+    ctx.beginPath();
+    ctx.arc(11, -2, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye & nose
+    ctx.fillStyle = "#1d1d1d";
+    ctx.beginPath();
+    ctx.arc(14, -4, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#5d2e14";
+    ctx.beginPath();
+    ctx.arc(18, -1, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  _drawElephantSprite(ctx, sway) {
+    // Big body
+    ctx.fillStyle = "#8e9fa8";
+    ctx.beginPath();
+    ctx.ellipse(-2, 3, 20, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs
+    ctx.fillStyle = "#788992";
+    ctx.fillRect(-13, 10, 6, 8);
+    ctx.fillRect(4, 10, 6, 8);
+
+    // Flapping ear
+    ctx.fillStyle = "#a3b3bc";
+    ctx.beginPath();
+    ctx.ellipse(5, -2, 8 + sway * 0.25, 11, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#90a4ae";
+    ctx.beginPath();
+    ctx.arc(13, -3, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Animated trunk
+    ctx.strokeStyle = "#8e9fa8";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(20, 0);
+    ctx.quadraticCurveTo(26, 6 + sway * 0.5, 22, 13 + sway * 0.5);
+    ctx.stroke();
+
+    // Tusk
+    ctx.strokeStyle = "#fffde7";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(18, 3);
+    ctx.lineTo(25, 6);
+    ctx.stroke();
+
+    // Eye
+    ctx.fillStyle = "#1d1d1d";
+    ctx.beginPath();
+    ctx.arc(16, -6, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  _drawZebraSprite(ctx, sway) {
+    // Tail
+    ctx.strokeStyle = "#222";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-14, 2);
+    ctx.lineTo(-20, 8 + sway * 0.4);
+    ctx.stroke();
+
+    // Legs
+    ctx.fillStyle = "#f5f5f5";
+    ctx.fillRect(-11, 9, 4, 8);
+    ctx.fillRect(5, 9, 4, 8);
+
+    // Body
+    ctx.fillStyle = "#f5f5f5";
+    ctx.beginPath();
+    ctx.ellipse(-2, 3, 14, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stripes
+    ctx.strokeStyle = "#222";
+    ctx.lineWidth = 2.2;
+    for (let sx = -9; sx <= 5; sx += 5) {
+      ctx.beginPath();
+      ctx.moveTo(sx, -5);
+      ctx.lineTo(sx - 2, 10);
+      ctx.stroke();
+    }
+
+    // Neck & head
+    ctx.fillStyle = "#f5f5f5";
+    ctx.beginPath();
+    ctx.ellipse(10, -5, 6, 8, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(15, -9, 7, 5, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mane stripe
+    ctx.strokeStyle = "#222";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(5, -10);
+    ctx.lineTo(12, -13);
+    ctx.stroke();
+
+    // Eye
+    ctx.fillStyle = "#111";
+    ctx.beginPath();
+    ctx.arc(17, -10, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  _drawMonkeySprite(ctx, sway) {
+    // Curly tail
+    ctx.strokeStyle = "#6d4c41";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-10, 4);
+    ctx.bezierCurveTo(-22, 0, -24, -12 + sway, -14, -14 + sway);
+    ctx.stroke();
+
+    // Body
+    ctx.fillStyle = "#8d6e63";
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 10, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears
+    ctx.fillStyle = "#d7ccc8";
+    ctx.beginPath();
+    ctx.arc(-6, -8, 4, 0, Math.PI * 2);
+    ctx.arc(8, -8, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#795548";
+    ctx.beginPath();
+    ctx.arc(2, -7, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Face mask
+    ctx.fillStyle = "#d7ccc8";
+    ctx.beginPath();
+    ctx.ellipse(4, -5, 5.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#1d1d1d";
+    ctx.beginPath();
+    ctx.arc(2, -6, 1.3, 0, Math.PI * 2);
+    ctx.arc(6, -6, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  _drawGiraffeSprite(ctx, sway) {
+    // Legs
+    ctx.fillStyle = "#d9a032";
+    ctx.fillRect(-10, 8, 4, 10);
+    ctx.fillRect(5, 8, 4, 10);
+
+    // Body
+    ctx.fillStyle = "#f4b942";
+    ctx.beginPath();
+    ctx.ellipse(-2, 4, 13, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Long animated neck
+    ctx.strokeStyle = "#f4b942";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.lineTo(10 + sway * 0.4, -24);
+    ctx.stroke();
+
+    // Spots on body & neck
+    ctx.fillStyle = "#8d5524";
+    ctx.beginPath();
+    ctx.arc(-6, 3, 2.6, 0, Math.PI * 2);
+    ctx.arc(1, 5, 2.2, 0, Math.PI * 2);
+    ctx.arc(8 + sway * 0.2, -10, 2, 0, Math.PI * 2);
+    ctx.arc(9 + sway * 0.3, -18, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#f4b942";
+    ctx.beginPath();
+    ctx.ellipse(13 + sway * 0.4, -26, 7, 4.5, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ossicones (horns)
+    ctx.strokeStyle = "#8d5524";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(10 + sway * 0.4, -29);
+    ctx.lineTo(9 + sway * 0.4, -34);
+    ctx.moveTo(13 + sway * 0.4, -29);
+    ctx.lineTo(13 + sway * 0.4, -34);
+    ctx.stroke();
+
+    // Eye
+    ctx.fillStyle = "#1d1d1d";
+    ctx.beginPath();
+    ctx.arc(15 + sway * 0.4, -27, 1.3, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   _drawFoodStation(st) {
