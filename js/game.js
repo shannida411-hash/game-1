@@ -11,6 +11,8 @@ class Game {
     this.mode = "menu"; // "menu" | "playing" | "paused" | "levelComplete" | "gameOver"
     this.levelIndex = 0;
     this.score = 0;
+    this.highScore = Number(localStorage.getItem("zookeeper_high_score") || 0);
+    this.scoreStats = { fed: 0, cleaned: 0, happyVisitors: 0, penalties: 0 };
     this.coins = CONFIG.STARTING_COINS;
     this.rating = CONFIG.STARTING_RATING;
     this.timeLeft = 90;
@@ -74,6 +76,8 @@ class Game {
     const level = CONFIG.LEVELS[this.levelIndex];
 
     this.score = 0;
+    this.highScore = Number(localStorage.getItem("zookeeper_high_score") || 0);
+    this.scoreStats = { fed: 0, cleaned: 0, happyVisitors: 0, penalties: 0 };
     this.coins = CONFIG.STARTING_COINS;
     this.rating = CONFIG.STARTING_RATING;
     this.timeLeft = level.duration;
@@ -182,10 +186,12 @@ class Game {
         visitor.mood = happy;
         if (happy >= 55) {
           this.score += CONFIG.SCORING.HAPPY_VISITOR;
+          this.scoreStats.happyVisitors += 1;
           this.coins += 8;
           this._addPopup(`+$8 +${CONFIG.SCORING.HAPPY_VISITOR}`, visitor.x, visitor.y - 22, "#ffe082");
         } else {
           this.score = Math.max(0, this.score + CONFIG.SCORING.UNHAPPY_VISITOR_PENALTY);
+          this.scoreStats.penalties += 1;
           this._addPopup(`Unhappy! ${CONFIG.SCORING.UNHAPPY_VISITOR_PENALTY}`, visitor.x, visitor.y - 22, "#ff6b6b");
         }
       });
@@ -233,6 +239,7 @@ class Game {
       if (neglectedAnimal) {
         this.neglectCooldown = 8;
         this.neglectWarnings += 1;
+        this.scoreStats.penalties += 1;
         this.rating = Math.max(0, this.rating - 1);
         this.score = Math.max(0, this.score + CONFIG.SCORING.NEGLECT_PENALTY);
         this._addPopup(
@@ -257,14 +264,18 @@ class Game {
         let bonusText = "";
         if (this.neglectWarnings === 0) {
           this.score += CONFIG.SCORING.PERFECT_KEEPER;
-          bonusText = ` | Perfect Keeper +${CONFIG.SCORING.PERFECT_KEEPER}!`;
+          bonusText = ` | Perfect Keeper +${CONFIG.SCORING.PERFECT_KEEPER}`;
+        }
+        if (this.score > this.highScore) {
+          this.highScore = this.score;
+          localStorage.setItem("zookeeper_high_score", String(this.highScore));
         }
         this.ui.completeSummary.textContent =
-          `Score: ${this.score} / ${level.targetScore} | Happiness: ${Math.round(avgHappy)}%${bonusText}`;
+          `Score: ${this.score} (Best: ${this.highScore}) | Fed: ${this.scoreStats.fed} | Cleaned: ${this.scoreStats.cleaned} | Happy Visitors: ${this.scoreStats.happyVisitors}${bonusText}`;
         this.setMode("levelComplete");
       } else {
         this.ui.gameoverSummary.textContent =
-          `Score: ${this.score} / ${level.targetScore} | Happiness: ${Math.round(avgHappy)}%`;
+          `Score: ${this.score} / ${level.targetScore} (Best: ${this.highScore}) | Penalties: ${this.scoreStats.penalties} | Happiness: ${Math.round(avgHappy)}%`;
         this.setMode("gameOver");
       }
     }
@@ -380,6 +391,7 @@ class Game {
           target.hunger = Math.min(100, target.hunger + 45);
           target.happiness = Math.min(100, target.happiness + 18);
           this.score += CONFIG.SCORING.FEED_ANIMAL;
+          this.scoreStats.fed += 1;
           this.player.carryingFood = null;
           this._addPopup(`+${CONFIG.SCORING.FEED_ANIMAL} Fed ${target.species}!`, target.x, target.y - 36, "#a5ff8a");
           return;
@@ -407,6 +419,7 @@ class Game {
             a.hygiene = Math.min(100, a.hygiene + 28);
           }
           this.score += CONFIG.SCORING.CLEAN_WASTE;
+          this.scoreStats.cleaned += 1;
           this._addPopup(`+${CONFIG.SCORING.CLEAN_WASTE} Cleaned!`, pile.x, pile.y - 16, "#90eeff");
           return;
         }
