@@ -6,6 +6,7 @@ class Game {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.input = new InputHandler(canvas);
+    this.audio = new AudioManager();
     this.renderer = new Renderer(this.ctx, canvas.width, canvas.height);
 
     this.mode = "menu"; // "menu" | "playing" | "paused" | "levelComplete" | "gameOver"
@@ -106,6 +107,7 @@ class Game {
     this.particles = [];
 
     this.setMode("playing");
+    this.audio.startMusic();
     this.updateHUD();
   }
 
@@ -210,6 +212,7 @@ class Game {
         if (this.blockerHitCooldown <= 0) {
           this.blockerHitCooldown = 1.2;
           this.score = Math.max(0, this.score - 10);
+          this.audio.playWarning();
           this._addPopup("Watch out! -10", this.player.x, this.player.y - 34, "#ff8a65");
         }
       }
@@ -312,6 +315,8 @@ class Game {
           "#ff5252"
         );
         if (this.rating <= 0) {
+          this.audio.stopMusic();
+          this.audio.playLose();
           this.ui.gameoverSummary.textContent =
             `Zoo Rating dropped to 0! Score: ${this.score} / ${level.targetScore}`;
           this.setMode("gameOver");
@@ -344,10 +349,14 @@ class Game {
         }
         this.ui.completeSummary.textContent =
           `Score: ${this.score} (Best: ${this.highScore}) | Fed: ${this.scoreStats.fed} | Cleaned: ${this.scoreStats.cleaned} | Happy Visitors: ${this.scoreStats.happyVisitors}${bonusText}`;
+        this.audio.stopMusic();
+        this.audio.playWin();
         this.setMode("levelComplete");
       } else {
         this.ui.gameoverSummary.textContent =
           `Score: ${this.score} / ${level.targetScore} (Best: ${this.highScore}) | Penalties: ${this.scoreStats.penalties} | Happiness: ${Math.round(avgHappy)}%`;
+        this.audio.stopMusic();
+        this.audio.playLose();
         this.setMode("gameOver");
       }
     }
@@ -462,6 +471,7 @@ class Game {
         const costTag = foodCost > 0 ? ` (-$${foodCost})` : "";
         this._addPopup(`Picked up ${label}${costTag}`, st.x, st.y - 30, "#c8ffbe");
         this._addBurst(st.x, st.y - 4, st.color, 9);
+        this.audio.playPickup();
         return;
       }
     }
@@ -505,6 +515,7 @@ class Game {
           this.player.carryingFood = null;
           this._addPopup(`+${CONFIG.SCORING.FEED_ANIMAL} Fed ${target.species}!`, target.x, target.y - 36, "#a5ff8a");
           this._addBurst(target.x, target.y, "#a5ff8a", 10);
+          this.audio.playFeed();
           return;
         }
       }
@@ -533,6 +544,7 @@ class Game {
           this.scoreStats.cleaned += 1;
           this._addPopup(`+${CONFIG.SCORING.CLEAN_WASTE} Cleaned!`, pile.x, pile.y - 16, "#90eeff");
           this._addBurst(pile.x, pile.y, "#90eeff", 10);
+          this.audio.playClean();
           return;
         }
       }
