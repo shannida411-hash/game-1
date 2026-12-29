@@ -5,28 +5,50 @@ class Player {
   constructor(x, y) {
     this.x = x;
     this.y = y;
+    this.vx = 0;
+    this.vy = 0;
     this.radius = 16;
     this.speed = CONFIG.PLAYER_SPEED;
     this.tool = "food"; // "food" | "broom" | "pet"
     this.carryingFood = null; // null | "herbivore" | "carnivore"
+    this.facing = 1;
+    this.isMoving = false;
+    this.walkPhase = 0;
   }
 
   update(dt, input, bounds) {
-    let dx = 0;
-    let dy = 0;
-    if (input.isDown("KeyW") || input.isDown("ArrowUp")) dy -= 1;
-    if (input.isDown("KeyS") || input.isDown("ArrowDown")) dy += 1;
-    if (input.isDown("KeyA") || input.isDown("ArrowLeft")) dx -= 1;
-    if (input.isDown("KeyD") || input.isDown("ArrowRight")) dx += 1;
+    let ix = 0;
+    let iy = 0;
+    if (input.isDown("KeyW") || input.isDown("ArrowUp")) iy -= 1;
+    if (input.isDown("KeyS") || input.isDown("ArrowDown")) iy += 1;
+    if (input.isDown("KeyA") || input.isDown("ArrowLeft")) ix -= 1;
+    if (input.isDown("KeyD") || input.isDown("ArrowRight")) ix += 1;
 
-    if (dx !== 0 && dy !== 0) {
+    if (ix !== 0 && iy !== 0) {
       const inv = 1 / Math.SQRT2;
-      dx *= inv;
-      dy *= inv;
+      ix *= inv;
+      iy *= inv;
     }
 
-    this.x = Math.max(this.radius, Math.min(bounds.width - this.radius, this.x + dx * this.speed * dt));
-    this.y = Math.max(this.radius, Math.min(bounds.height - this.radius, this.y + dy * this.speed * dt));
+    const targetVx = ix * this.speed;
+    const targetVy = iy * this.speed;
+    const smoothing = Math.min(1, dt * 14);
+    this.vx += (targetVx - this.vx) * smoothing;
+    this.vy += (targetVy - this.vy) * smoothing;
+
+    if (ix > 0) this.facing = 1;
+    else if (ix < 0) this.facing = -1;
+
+    const speedMag = Math.hypot(this.vx, this.vy);
+    this.isMoving = speedMag > 12;
+    if (this.isMoving) {
+      this.walkPhase += dt * (8 + speedMag / 35);
+    } else {
+      this.walkPhase = 0;
+    }
+
+    this.x = Math.max(this.radius, Math.min(bounds.width - this.radius, this.x + this.vx * dt));
+    this.y = Math.max(this.radius, Math.min(bounds.height - this.radius, this.y + this.vy * dt));
   }
 }
 

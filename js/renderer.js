@@ -660,23 +660,84 @@ class Renderer {
 
   _drawPlayer(player) {
     const ctx = this.ctx;
-    // Shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+    const step = player.isMoving ? Math.sin(player.walkPhase) * 4 : 0;
+    const bob = player.isMoving ? Math.abs(Math.cos(player.walkPhase)) * 2.5 : 0;
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
     ctx.beginPath();
-    ctx.ellipse(player.x, player.y + 12, player.radius * 0.85, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(player.x, player.y + 15, 13, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    ctx.save();
+    ctx.translate(player.x, player.y - bob);
+    ctx.scale(player.facing, 1);
+
+    // Animated boots/feet
+    ctx.fillStyle = "#4e342e";
     ctx.beginPath();
-    ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-    ctx.fillStyle = CONFIG.COLORS.PLAYER;
+    ctx.ellipse(-4 - step * 0.6, 13, 4.5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(5 + step * 0.6, 13, 4.5, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#3a2e08";
+
+    // Khaki zookeeper uniform body
+    ctx.fillStyle = "#c8a96e";
+    ctx.beginPath();
+    ctx.roundRect(-9, -2, 18, 15, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#5d4a26";
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = "#1d2b1f";
-    ctx.font = "bold 11px Segoe UI, sans-serif";
+    // Belt
+    ctx.fillStyle = "#5d4037";
+    ctx.fillRect(-9, 8, 18, 3);
+    ctx.fillStyle = "#f5c542";
+    ctx.fillRect(-2, 7.5, 4, 4);
+
+    // Arms
+    ctx.fillStyle = "#c8a96e";
+    ctx.beginPath();
+    ctx.roundRect(-13, -1 + step * 0.4, 5, 10, 2.5);
+    ctx.roundRect(8, -1 - step * 0.4, 5, 10, 2.5);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#f2c6a0";
+    ctx.beginPath();
+    ctx.arc(0, -9, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#6d4c3d";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Eyes
+    ctx.fillStyle = "#1d1d1d";
+    ctx.beginPath();
+    ctx.arc(2.5, -9, 1.4, 0, Math.PI * 2);
+    ctx.arc(6.5, -9, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ranger hat brim & crown
+    ctx.fillStyle = "#3e6b3e";
+    ctx.beginPath();
+    ctx.ellipse(0, -15, 13, 3.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#4d824d";
+    ctx.beginPath();
+    ctx.roundRect(-7, -22, 14, 8, 3);
+    ctx.fill();
+    ctx.fillStyle = "#f5c542";
+    ctx.fillRect(-7, -17, 14, 2);
+
+    ctx.restore();
+
+    // Small label above keeper
+    ctx.fillStyle = "rgba(29, 43, 31, 0.8)";
+    ctx.fillRect(player.x - 24, player.y - 42, 48, 14);
+    ctx.fillStyle = "#f5c542";
+    ctx.font = "bold 9px Segoe UI, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Keeper", player.x, player.y - 22);
+    ctx.fillText("KEEPER", player.x, player.y - 32);
   }
 }
