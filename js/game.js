@@ -164,6 +164,9 @@ class Game {
     });
     if (this.player.isMoving) this.tutorialMoved = true;
 
+    // Solid sprite-based collision resolution (enclosures & food stalls)
+    this._resolvePlayerSolidCollisions();
+
     // Interactions (E / Space / Canvas Click)
     const clicked = this.input.consumeClick();
     if (this.input.wasPressed("KeyE") || this.input.wasPressed("Space") || clicked) {
@@ -516,6 +519,56 @@ class Game {
         }
       }
     }
+  }
+
+  _resolvePlayerSolidCollisions() {
+    const p = this.player;
+
+    // 1. Solid fenced enclosures (circle vs AABB push-out)
+    for (const enc of this.enclosures) {
+      const closestX = Math.max(enc.x, Math.min(p.x, enc.x + enc.w));
+      const closestY = Math.max(enc.y, Math.min(p.y, enc.y + enc.h));
+      const dx = p.x - closestX;
+      const dy = p.y - closestY;
+      const distSq = dx * dx + dy * dy;
+
+      if (distSq < p.radius * p.radius) {
+        const dist = Math.sqrt(distSq);
+        if (dist > 0.001) {
+          const overlap = p.radius - dist;
+          p.x += (dx / dist) * overlap;
+          p.y += (dy / dist) * overlap;
+        } else {
+          // Player center somehow inside rect: push out along nearest edge
+          const left = p.x - enc.x;
+          const right = enc.x + enc.w - p.x;
+          const top = p.y - enc.y;
+          const bottom = enc.y + enc.h - p.y;
+          const minEdge = Math.min(left, right, top, bottom);
+          if (minEdge === left) p.x = enc.x - p.radius;
+          else if (minEdge === right) p.x = enc.x + enc.w + p.radius;
+          else if (minEdge === top) p.y = enc.y - p.radius;
+          else p.y = enc.y + enc.h + p.radius;
+        }
+      }
+    }
+
+    // 2. Solid food station stalls (circle vs circle push-out)
+    for (const st of this.foodStations) {
+      const dx = p.x - st.x;
+      const dy = p.y - st.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = p.radius + 22;
+      if (dist > 0 && dist < minDist) {
+        const overlap = minDist - dist;
+        p.x += (dx / dist) * overlap;
+        p.y += (dy / dist) * overlap;
+      }
+    }
+
+    // Re-clamp to zoo canvas boundaries
+    p.x = Math.max(p.radius, Math.min(this.canvas.width - p.radius, p.x));
+    p.y = Math.max(p.radius, Math.min(this.canvas.height - p.radius, p.y));
   }
 
   _isNearRect(x, y, rect, margin) {

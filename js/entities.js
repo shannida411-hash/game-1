@@ -148,6 +148,24 @@ class Enclosure {
         a.hygiene = Math.max(0, a.hygiene - this.waste.length * 0.65 * dt);
       }
     }
+
+    // Prevent overlapping animal sprites inside the enclosure
+    for (let i = 0; i < this.animals.length; i++) {
+      for (let j = i + 1; j < this.animals.length; j++) {
+        const a = this.animals[i];
+        const b = this.animals[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = a.radius + b.radius + 6;
+        if (dist > 0 && dist < minDist) {
+          const push = (minDist - dist) * 0.5;
+          const nx = dx / dist;
+          a.x = Math.max(this.x + 36, Math.min(this.x + this.w - 48, a.x - nx * push));
+          b.x = Math.max(this.x + 36, Math.min(this.x + this.w - 48, b.x + nx * push));
+        }
+      }
+    }
   }
 
   getCondition() {
