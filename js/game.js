@@ -269,8 +269,16 @@ class Game {
       }
     }
 
-    // End of shift check (timed levels end at 0; training level completes when goal is reached)
-    const trainingComplete = level.duration === 0 && this.score >= level.targetScore && avgHappy >= level.minHappiness;
+    // End of shift check
+    // Level 1 (training) completes when score, animal food, habitat quality, and visitor satisfaction are all met
+    const allAnimalsFed = this.enclosures.every((e) => e.animals.every((a) => a.hunger >= 50));
+    const allHabitatsClean = this.enclosures.every((e) => e.cleanliness >= 60);
+    const trainingComplete =
+      level.duration === 0 &&
+      this.score >= level.targetScore &&
+      allAnimalsFed &&
+      allHabitatsClean &&
+      avgHappy >= level.minHappiness;
     if (trainingComplete || (level.duration > 0 && this.timeLeft <= 0)) {
       if (this.score >= level.targetScore && avgHappy >= level.minHappiness) {
         let bonusText = "";
@@ -489,7 +497,15 @@ class Game {
     if (this.scoreStats.cleaned === 0) {
       return "Step 3/4: Press 2 (Broom), then E/Space at a dirty enclosure to clean.";
     }
-    return "Step 4/4: Keep animals happy for visitors! Reach 150 pts to win.";
+    const level = CONFIG.LEVELS[this.levelIndex];
+    const missing = [];
+    if (this.score < level.targetScore) missing.push(`${level.targetScore} pts`);
+    if (!this.enclosures.every((e) => e.animals.every((a) => a.hunger >= 50))) missing.push("feed animals");
+    if (!this.enclosures.every((e) => e.cleanliness >= 60)) missing.push("clean habitats");
+    if (this.getAverageHappiness() < level.minHappiness) missing.push("visitor satisfaction");
+    return missing.length > 0
+      ? `Step 4/4: Complete goals to win — ${missing.join(", ")}.`
+      : "All goals met! Completing Level 1...";
   }
 
   render() {
