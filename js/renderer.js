@@ -90,7 +90,10 @@ class Renderer {
     // Player
     this._drawPlayer(state.player);
 
-    // Floating feedback popups
+    // Floating feedback popups & sparkle particles
+    if (state.particles) {
+      this._drawParticles(state.particles);
+    }
     if (state.popups) {
       this._drawPopups(state.popups);
     }
@@ -767,6 +770,7 @@ class Renderer {
 
   _drawVisitor(v) {
     const ctx = this.ctx;
+    const bob = v.state === "viewing" ? 0 : Math.abs(Math.sin(performance.now() * 0.008 + v.x * 0.1)) * 2.5;
 
     // Shadow
     ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
@@ -777,7 +781,7 @@ class Renderer {
     // Body/shirt
     ctx.fillStyle = v.shirtColor || "#42a5f5";
     ctx.beginPath();
-    ctx.arc(v.x, v.y + 2, 7.5, 0, Math.PI * 2);
+    ctx.arc(v.x, v.y + 2 - bob, 7.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = "#1d2b1f";
@@ -786,7 +790,7 @@ class Renderer {
     // Head
     ctx.fillStyle = "#f2c6a0";
     ctx.beginPath();
-    ctx.arc(v.x, v.y - 6, 5.5, 0, Math.PI * 2);
+    ctx.arc(v.x, v.y - 6 - bob, 5.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#6d4c3d";
     ctx.lineWidth = 1;
@@ -796,7 +800,7 @@ class Renderer {
     if (v.scored) {
       ctx.fillStyle = v.mood >= 55 ? "#4caf50" : "#e53935";
       ctx.beginPath();
-      ctx.arc(v.x + 8, v.y - 10, 3, 0, Math.PI * 2);
+      ctx.arc(v.x + 8, v.y - 10 - bob, 3, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -899,6 +903,19 @@ class Renderer {
     ctx.font = "bold 9px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("KEEPER", player.x, player.y - 32);
+  }
+
+  _drawParticles(particles) {
+    const ctx = this.ctx;
+    ctx.save();
+    for (const pt of particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   _drawPopups(popups) {

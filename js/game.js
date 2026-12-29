@@ -30,6 +30,7 @@ class Game {
     this.neglectWarnings = 0;
     this.tutorialMoved = false;
     this.popups = [];
+    this.particles = [];
 
     this._lastTime = 0;
     this._rafId = null;
@@ -102,6 +103,7 @@ class Game {
     this.neglectWarnings = 0;
     this.tutorialMoved = false;
     this.popups = [];
+    this.particles = [];
 
     this.setMode("playing");
     this.updateHUD();
@@ -179,6 +181,17 @@ class Game {
       this.popups[i].life -= dt;
       if (this.popups[i].life <= 0) {
         this.popups.splice(i, 1);
+      }
+    }
+
+    // Update sparkle/action particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const pt = this.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) {
+        this.particles.splice(i, 1);
       }
     }
 
@@ -412,6 +425,22 @@ class Game {
     this.popups.push({ text, x, y, color, life: 1.25 });
   }
 
+  _addBurst(x, y, color = "#ffd166", count = 8) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const speed = 40 + Math.random() * 55;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        color,
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7
+      });
+    }
+  }
+
   _handleInteract(clickPos) {
     const px = this.player.x;
     const py = this.player.y;
@@ -432,6 +461,7 @@ class Game {
         const label = st.foodType === "carnivore" ? "Carnivore Food" : "Herbivore Food";
         const costTag = foodCost > 0 ? ` (-$${foodCost})` : "";
         this._addPopup(`Picked up ${label}${costTag}`, st.x, st.y - 30, "#c8ffbe");
+        this._addBurst(st.x, st.y - 4, st.color, 9);
         return;
       }
     }
@@ -474,6 +504,7 @@ class Game {
           this.scoreStats.fed += 1;
           this.player.carryingFood = null;
           this._addPopup(`+${CONFIG.SCORING.FEED_ANIMAL} Fed ${target.species}!`, target.x, target.y - 36, "#a5ff8a");
+          this._addBurst(target.x, target.y, "#a5ff8a", 10);
           return;
         }
       }
@@ -501,6 +532,7 @@ class Game {
           this.score += CONFIG.SCORING.CLEAN_WASTE;
           this.scoreStats.cleaned += 1;
           this._addPopup(`+${CONFIG.SCORING.CLEAN_WASTE} Cleaned!`, pile.x, pile.y - 16, "#90eeff");
+          this._addBurst(pile.x, pile.y, "#90eeff", 10);
           return;
         }
       }
@@ -515,6 +547,7 @@ class Game {
           target.happiness = Math.min(100, target.happiness + 20);
           this.score += CONFIG.SCORING.PET_ANIMAL;
           this._addPopup(`+${CONFIG.SCORING.PET_ANIMAL} Happy!`, target.x, target.y - 34, "#ffe082");
+          this._addBurst(target.x, target.y - 8, "#ffe082", 8);
           return;
         }
       }
@@ -614,6 +647,7 @@ class Game {
       maxVisitors: this.maxVisitors,
       blockers: this.blockers,
       popups: this.popups,
+      particles: this.particles,
       tutorialText: this.getTutorialText()
     });
   }
