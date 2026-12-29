@@ -81,6 +81,7 @@ class Game {
     this.coins = CONFIG.STARTING_COINS;
     this.rating = CONFIG.STARTING_RATING;
     this.timeLeft = level.duration;
+    this.warnedLowTime = false;
 
     this.player = new Player(480, 340);
     this.enclosures = level.enclosures.map((def) => new Enclosure(def));
@@ -138,8 +139,12 @@ class Game {
 
     const level = CONFIG.LEVELS[this.levelIndex];
 
-    // Timer
+    // Timer countdown
     this.timeLeft = Math.max(0, this.timeLeft - dt);
+    if (!this.warnedLowTime && this.timeLeft <= 10 && this.timeLeft > 0) {
+      this.warnedLowTime = true;
+      this._addPopup("10 seconds left!", this.canvas.width / 2, 110, "#ff6b6b");
+    }
 
     // Player movement
     this.player.update(dt, this.input, {
@@ -298,8 +303,10 @@ class Game {
   updateHUD() {
     const level = CONFIG.LEVELS[this.levelIndex];
     const timeVal = Math.ceil(this.timeLeft);
+    const mins = Math.floor(timeVal / 60);
+    const secs = String(timeVal % 60).padStart(2, "0");
     this.ui.level.textContent = `${level.id} - ${level.name}`;
-    this.ui.time.textContent = timeVal;
+    this.ui.time.textContent = `${mins}:${secs}`;
     this.ui.time.classList.toggle("hud-urgent", timeVal <= 15);
     this.ui.score.textContent = this.score;
     this.ui.target.textContent = level.targetScore;
