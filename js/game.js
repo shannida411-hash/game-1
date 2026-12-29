@@ -21,6 +21,9 @@ class Game {
     this.visitors = [];
     this.visitorSpawnTimer = 3;
     this.maxVisitors = 6;
+    this.careStreakTimer = 0;
+    this.neglectCooldown = 0;
+    this.neglectWarnings = 0;
     this.popups = [];
 
     this._lastTime = 0;
@@ -79,6 +82,9 @@ class Game {
     this.visitors = [];
     this.visitorSpawnTimer = 2.5;
     this.maxVisitors = level.id === 1 ? 6 : 10;
+    this.careStreakTimer = 0;
+    this.neglectCooldown = 0;
+    this.neglectWarnings = 0;
     this.popups = [];
 
     this.setMode("playing");
@@ -186,12 +192,73 @@ class Game {
       }
     }
 
-    // End of shift check (gameplay interactions & win/fail polish arrive in next phase)
+    // Balanced zoo reward loop (Care Streak) & neglect check
+    const avgHappy = this.getAverageHappiness();
+    const allClean = this.enclosures.every((e) => e.cleanliness >= 60);
+    const allFed = this.enclosures.every((e) => e.animals.every((a) => a.hunger >= 40));
+
+    if (avgHappy >= 80 && allClean && allFed) {
+      this.careStreakTimer += dt;
+      if (this.careStreakTimer >= 15) {
+        this.careStreakTimer = 0;
+        this.score += CONFIG.SCORING.CARE_STREAK;
+        this.coins += 15;
+        this._addPopup(
+          `Balanced Zoo! +${CONFIG.SCORING.CARE_STREAK} pts +$15`,
+          this.player.x,
+          this.player.y - 44,
+          "#ffd166"
+        );
+      }
+    } else {
+      this.careStreakTimer = Math.max(0, this.careStreakTimer - dt * 0.5);
+    }
+
+    if (this.neglectCooldown > 0) {
+      this.neglectCooldown -= dt;
+    } else {
+      let neglectedAnimal = null;
+      for (const enc of this.enclosures) {
+        for (const a of enc.animals) {
+          if (a.hunger < 15 || a.hygiene < 15) {
+            neglectedAnimal = a;
+            break;
+          }
+        }
+        if (neglectedAnimal) break;
+      }
+
+      if (neglectedAnimal) {
+        this.neglectCooldown = 8;
+        this.neglectWarnings += 1;
+        this.rating = Math.max(0, this.rating - 1);
+        this.score = Math.max(0, this.score + CONFIG.SCORING.NEGLECT_PENALTY);
+        this._addPopup(
+          `Neglect! ${neglectedAnimal.species} (${CONFIG.SCORING.NEGLECT_PENALTY})`,
+          neglectedAnimal.x,
+          neglectedAnimal.y - 36,
+          "#ff5252"
+        );
+        if (this.rating <= 0) {
+          this.ui.gameoverSummary.textContent =
+            `Zoo Rating dropped to 0! Score: ${this.score} / ${level.targetScore}`;
+          this.setMode("gameOver");
+          this.updateHUD();
+          return;
+        }
+      }
+    }
+
+    // End of shift check
     if (this.timeLeft <= 0) {
-      const avgHappy = this.getAverageHappiness();
       if (this.score >= level.targetScore && avgHappy >= level.minHappiness) {
+        let bonusText = "";
+        if (this.neglectWarnings === 0) {
+          this.score += CONFIG.SCORING.PERFECT_KEEPER;
+          bonusText = ` | Perfect Keeper +${CONFIG.SCORING.PERFECT_KEEPER}!`;
+        }
         this.ui.completeSummary.textContent =
-          `Score: ${this.score} / ${level.targetScore} | Happiness: ${Math.round(avgHappy)}%`;
+          `Score: ${this.score} / ${level.targetScore} | Happiness: ${Math.round(avgHappy)}%${bonusText}`;
         this.setMode("levelComplete");
       } else {
         this.ui.gameoverSummary.textContent =
