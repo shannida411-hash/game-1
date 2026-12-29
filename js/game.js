@@ -146,6 +146,11 @@ class Game {
     if (this.input.wasPressed("KeyP") || this.input.wasPressed("Escape")) {
       this.togglePause();
     }
+    if (this.input.wasPressed("KeyR") && (this.mode === "playing" || this.mode === "paused")) {
+      this.audio.playClick();
+      this.loadLevel(this.levelIndex);
+      return;
+    }
 
     if (this.mode !== "playing") return;
 

@@ -14,6 +14,7 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("btn-start").addEventListener("click", () => { playClick(); game.loadLevel(0); });
+  document.getElementById("btn-hud-restart").addEventListener("click", () => { playClick(); game.loadLevel(game.levelIndex); });
   document.getElementById("btn-pause").addEventListener("click", () => { playClick(); game.togglePause(); });
   document.getElementById("btn-resume").addEventListener("click", () => { playClick(); game.setMode("playing"); });
   document.getElementById("btn-restart").addEventListener("click", () => { playClick(); game.loadLevel(game.levelIndex); });
