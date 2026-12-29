@@ -90,7 +90,7 @@ class Game {
     this.foodStations = level.foodStations.map((st) => ({ ...st }));
     this.visitors = [];
     this.visitorSpawnTimer = 2.5;
-    this.maxVisitors = level.id === 1 ? 6 : 10;
+    this.maxVisitors = level.maxVisitors || (level.id === 1 ? 6 : 12);
     this.careStreakTimer = 0;
     this.neglectCooldown = 0;
     this.neglectWarnings = 0;
@@ -187,7 +187,7 @@ class Game {
     if (this.visitorSpawnTimer <= 0 && this.visitors.length < this.maxVisitors && !gateCrowded) {
       const targetEnc = this.enclosures[Math.floor(Math.random() * this.enclosures.length)];
       this.visitors.push(new Visitor(480 + (Math.random() - 0.5) * 18, 520, targetEnc));
-      this.visitorSpawnTimer = level.id === 1 ? 7.5 : 5.5;
+      this.visitorSpawnTimer = level.visitorInterval || (level.id === 1 ? 7.5 : 4.2);
     }
 
     for (let i = this.visitors.length - 1; i >= 0; i--) {
@@ -382,9 +382,17 @@ class Game {
       const distPlayer = Math.hypot(px - st.x, py - st.y);
       const distClick = clickPos ? Math.hypot(clickPos.x - st.x, clickPos.y - st.y) : Infinity;
       if (distPlayer <= 65 || (distClick <= 42 && distPlayer <= 160)) {
+        const level = CONFIG.LEVELS[this.levelIndex];
+        const foodCost = level.foodCost || 0;
+        if (foodCost > 0 && this.coins < foodCost) {
+          this._addPopup(`Need $${foodCost}! Keep visitors happy!`, st.x, st.y - 30, "#ff6b6b");
+          return;
+        }
+        if (foodCost > 0) this.coins -= foodCost;
         this.player.carryingFood = st.foodType;
         const label = st.foodType === "carnivore" ? "Carnivore Food" : "Herbivore Food";
-        this._addPopup(`Picked up ${label}`, st.x, st.y - 30, "#c8ffbe");
+        const costTag = foodCost > 0 ? ` (-$${foodCost})` : "";
+        this._addPopup(`Picked up ${label}${costTag}`, st.x, st.y - 30, "#c8ffbe");
         return;
       }
     }

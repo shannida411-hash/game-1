@@ -76,10 +76,13 @@ const CONFIG = {
     {
       id: 2,
       name: "Wild Savanna",
-      duration: 120,
-      targetScore: 750,
+      duration: 90,
+      targetScore: 500,
       minHappiness: 70,
-      decayMultiplier: 1.35,
+      decayMultiplier: 1.55,
+      foodCost: 10,
+      maxVisitors: 12,
+      visitorInterval: 4.2,
       enclosures: [
         {
           id: "savanna",
@@ -122,7 +125,8 @@ const CONFIG = {
           foodType: "herbivore",
           capacity: 3,
           animals: [
-            { species: "Elephant", color: "#90a4ae", foodType: "herbivore" }
+            { species: "Elephant", color: "#90a4ae", foodType: "herbivore" },
+            { species: "Elephant", color: "#78909c", foodType: "herbivore" }
           ]
         },
         {
@@ -136,7 +140,8 @@ const CONFIG = {
           foodType: "carnivore",
           capacity: 2,
           animals: [
-            { species: "Lion", color: "#e09f3e", foodType: "carnivore" }
+            { species: "Lion", color: "#e09f3e", foodType: "carnivore" },
+            { species: "Lion", color: "#d49435", foodType: "carnivore" }
           ]
         }
       ],
