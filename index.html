@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zoo Keeper — 2D Zoo Management Simulation</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Top HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-group">
+        <div class="hud-item"><span class="label">Level:</span> <span id="hud-level">1 - Sunny Meadow</span></div>
+        <div class="hud-item"><span class="label">Time:</span> <span id="hud-time">90</span>s</div>
+        <div class="hud-item"><span class="label">Score:</span> <span id="hud-score">0</span> / <span id="hud-target">300</span></div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-item"><span class="label">Coins:</span> $<span id="hud-coins">100</span></div>
+        <div class="hud-item"><span class="label">Happiness:</span> <span id="hud-happiness">100</span>%</div>
+        <div class="hud-item"><span class="label">Rating:</span> <span id="hud-rating">3</span>/3</div>
+        <button id="btn-pause" class="hud-btn" title="Pause (P/Esc)">Pause</button>
+      </div>
+    </header>
+
+    <!-- Main Game Canvas -->
+    <main id="canvas-container">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Menu Overlay -->
+      <section id="screen-menu" class="overlay">
+        <div class="panel">
+          <h1>Zoo Keeper</h1>
+          <p class="subtitle">2D Animal Zoo Management Simulation</p>
+          <p class="instructions">
+            Move: <strong>WASD / Arrows</strong> &nbsp;|&nbsp;
+            Interact: <strong>E / Space / Click</strong> &nbsp;|&nbsp;
+            Tools: <strong>1 / 2 / 3</strong> &nbsp;|&nbsp;
+            Pause: <strong>P / Esc</strong>
+          </p>
+          <div class="btn-row">
+            <button id="btn-start" class="btn btn-primary">Start Game</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-pause" class="overlay hidden">
+        <div class="panel">
+          <h2>Paused</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn btn-primary">Resume</button>
+            <button id="btn-restart" class="btn">Restart Level</button>
+            <button id="btn-menu" class="btn">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="screen-level-complete" class="overlay hidden">
+        <div class="panel">
+          <h2 id="complete-title">Level Complete!</h2>
+          <p id="complete-summary" class="subtitle"></p>
+          <div class="btn-row">
+            <button id="btn-next-level" class="btn btn-primary">Next Level</button>
+            <button id="btn-replay-level" class="btn">Replay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="screen-gameover" class="overlay hidden">
+        <div class="panel">
+          <h2>Shift Failed</h2>
+          <p id="gameover-summary" class="subtitle"></p>
+          <div class="btn-row">
+            <button id="btn-retry" class="btn btn-primary">Try Again</button>
+            <button id="btn-gameover-menu" class="btn">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Toolbar -->
+    <footer id="toolbar" class="toolbar hidden">
+      <button class="tool-slot active" data-tool="food">
+        <span class="key">1</span>
+        <span class="tool-name">Food</span>
+      </button>
+      <button class="tool-slot" data-tool="broom">
+        <span class="key">2</span>
+        <span class="tool-name">Broom</span>
+      </button>
+      <button class="tool-slot" data-tool="pet">
+        <span class="key">3</span>
+        <span class="tool-name">Pet / Vet</span>
+      </button>
+      <div class="toolbar-hint" id="toolbar-hint">
+        Walk near an enclosure or food station and press E / Space.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Scripts (ordered by dependency) -->
+  <script src="js/config.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
