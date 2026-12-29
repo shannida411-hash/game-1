@@ -70,6 +70,16 @@ class Renderer {
       this._drawVisitor(v);
     }
 
+    // Compact visitor flow counter near main gate
+    if (state.maxVisitors !== undefined) {
+      ctx.fillStyle = "rgba(29, 43, 31, 0.82)";
+      ctx.fillRect(540, 496, 98, 20);
+      ctx.fillStyle = "#f2f7f2";
+      ctx.font = "bold 10px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Visitors: ${state.visitors.length}/${state.maxVisitors}`, 589, 510);
+    }
+
     // Player
     this._drawPlayer(state.player);
 
@@ -704,13 +714,38 @@ class Renderer {
 
   _drawVisitor(v) {
     const ctx = this.ctx;
+
+    // Shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
     ctx.beginPath();
-    ctx.arc(v.x, v.y, v.radius, 0, Math.PI * 2);
-    ctx.fillStyle = "#42a5f5";
+    ctx.ellipse(v.x, v.y + 10, 8, 4, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#1a237e";
+
+    // Body/shirt
+    ctx.fillStyle = v.shirtColor || "#42a5f5";
+    ctx.beginPath();
+    ctx.arc(v.x, v.y + 2, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#1d2b1f";
     ctx.stroke();
+
+    // Head
+    ctx.fillStyle = "#f2c6a0";
+    ctx.beginPath();
+    ctx.arc(v.x, v.y - 6, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#6d4c3d";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Mood indicator dot when scored
+    if (v.scored) {
+      ctx.fillStyle = v.mood >= 55 ? "#4caf50" : "#e53935";
+      ctx.beginPath();
+      ctx.arc(v.x + 8, v.y - 10, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   _drawPlayer(player) {

@@ -19,6 +19,8 @@ class Game {
     this.enclosures = [];
     this.foodStations = [];
     this.visitors = [];
+    this.visitorSpawnTimer = 3;
+    this.maxVisitors = 6;
     this.popups = [];
 
     this._lastTime = 0;
@@ -75,6 +77,8 @@ class Game {
     this.enclosures = level.enclosures.map((def) => new Enclosure(def));
     this.foodStations = level.foodStations.map((st) => ({ ...st }));
     this.visitors = [];
+    this.visitorSpawnTimer = 2.5;
+    this.maxVisitors = level.id === 1 ? 6 : 10;
     this.popups = [];
 
     this.setMode("playing");
@@ -151,6 +155,34 @@ class Game {
       enc.update(dt, level.decayMultiplier);
       for (const animal of enc.animals) {
         animal.update(dt, level.decayMultiplier);
+      }
+    }
+
+    // Visitor spawning & flow management (prevent overcrowding at gate/plaza)
+    this.visitorSpawnTimer -= dt;
+    const gateCrowded = this.visitors.filter((v) => v.y > 440).length >= 2;
+    if (this.visitorSpawnTimer <= 0 && this.visitors.length < this.maxVisitors && !gateCrowded) {
+      const targetEnc = this.enclosures[Math.floor(Math.random() * this.enclosures.length)];
+      this.visitors.push(new Visitor(480 + (Math.random() - 0.5) * 18, 520, targetEnc));
+      this.visitorSpawnTimer = level.id === 1 ? 7.5 : 5.5;
+    }
+
+    for (let i = this.visitors.length - 1; i >= 0; i--) {
+      const v = this.visitors[i];
+      v.update(dt, this.visitors, (visitor) => {
+        const happy = visitor.targetEnclosure ? visitor.targetEnclosure.getAverageHappiness() : 100;
+        visitor.mood = happy;
+        if (happy >= 55) {
+          this.score += CONFIG.SCORING.HAPPY_VISITOR;
+          this.coins += 8;
+          this._addPopup(`+$8 +${CONFIG.SCORING.HAPPY_VISITOR}`, visitor.x, visitor.y - 22, "#ffe082");
+        } else {
+          this.score = Math.max(0, this.score + CONFIG.SCORING.UNHAPPY_VISITOR_PENALTY);
+          this._addPopup(`Unhappy! ${CONFIG.SCORING.UNHAPPY_VISITOR_PENALTY}`, visitor.x, visitor.y - 22, "#ff6b6b");
+        }
+      });
+      if (v.done) {
+        this.visitors.splice(i, 1);
       }
     }
 
@@ -312,6 +344,7 @@ class Game {
       enclosures: this.enclosures,
       foodStations: this.foodStations,
       visitors: this.visitors,
+      maxVisitors: this.maxVisitors,
       popups: this.popups
     });
   }

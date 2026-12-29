@@ -178,11 +178,85 @@ class Enclosure {
 }
 
 class Visitor {
-  constructor(x, y) {
+  constructor(x, y, targetEnclosure) {
     this.x = x;
     this.y = y;
-    this.radius = 10;
-    this.speed = 65;
+    this.radius = 9;
+    this.speed = 55 + Math.random() * 18;
     this.mood = 100;
+    this.targetEnclosure = targetEnclosure;
+    this.viewX = targetEnclosure
+      ? Math.max(90, Math.min(870, targetEnclosure.x + targetEnclosure.w / 2 + (Math.random() - 0.5) * 70))
+      : 480;
+    this.viewY = 330 + (Math.random() - 0.5) * 24;
+    this.state = "toPlaza"; // "toPlaza" | "toView" | "viewing" | "toExitPlaza" | "leaving"
+    this.waitTimer = 0;
+    this.scored = false;
+    this.done = false;
+    const palette = ["#42a5f5", "#ab47bc", "#ef5350", "#26a69a", "#ffa726", "#ec407a"];
+    this.shirtColor = palette[Math.floor(Math.random() * palette.length)];
+  }
+
+  update(dt, visitors, onViewComplete) {
+    let tx = 480;
+    let ty = 340;
+
+    if (this.state === "toPlaza") {
+      tx = 480;
+      ty = 340;
+    } else if (this.state === "toView") {
+      tx = this.viewX;
+      ty = this.viewY;
+    } else if (this.state === "viewing") {
+      this.waitTimer -= dt;
+      if (this.waitTimer <= 0) {
+        if (!this.scored && onViewComplete) {
+          this.scored = true;
+          onViewComplete(this);
+        }
+        this.state = "toExitPlaza";
+      }
+      return;
+    } else if (this.state === "toExitPlaza") {
+      tx = 480;
+      ty = 340;
+    } else if (this.state === "leaving") {
+      tx = 480;
+      ty = 532;
+    }
+
+    const dx = tx - this.x;
+    const dy = ty - this.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 10) {
+      if (this.state === "toPlaza") this.state = "toView";
+      else if (this.state === "toView") {
+        this.state = "viewing";
+        this.waitTimer = 3.2;
+      } else if (this.state === "toExitPlaza") this.state = "leaving";
+      else if (this.state === "leaving") this.done = true;
+      return;
+    }
+
+    // Gentle crowding avoidance from other visitors
+    let avoidX = 0;
+    let avoidY = 0;
+    for (const other of visitors) {
+      if (other === this) continue;
+      const ox = this.x - other.x;
+      const oy = this.y - other.y;
+      const od = Math.hypot(ox, oy);
+      if (od > 0 && od < 26) {
+        const push = (26 - od) / 26;
+        avoidX += (ox / od) * push * 40;
+        avoidY += (oy / od) * push * 40;
+      }
+    }
+
+    const vx = (dx / dist) * this.speed + avoidX;
+    const vy = (dy / dist) * this.speed + avoidY;
+    this.x += vx * dt;
+    this.y = Math.max(314, Math.min(536, this.y + vy * dt));
   }
 }
