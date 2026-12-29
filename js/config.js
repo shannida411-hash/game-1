@@ -79,10 +79,12 @@ const CONFIG = {
       duration: 90,
       targetScore: 500,
       minHappiness: 70,
-      decayMultiplier: 1.55,
+      decayMultiplier: 1.85,
       foodCost: 10,
       maxVisitors: 12,
-      visitorInterval: 4.2,
+      visitorInterval: 3.6,
+      visitorSpeedMultiplier: 1.45,
+      habitatWarningThreshold: 70,
       enclosures: [
         {
           id: "savanna",

@@ -88,7 +88,9 @@ class Game {
     this.warnedLowTime = false;
 
     this.player = new Player(480, 340);
-    this.enclosures = level.enclosures.map((def) => new Enclosure(def));
+    this.enclosures = level.enclosures.map(
+      (def) => new Enclosure({ ...def, warningThreshold: level.habitatWarningThreshold || 55 })
+    );
     this.foodStations = level.foodStations.map((st) => ({ ...st }));
     this.visitors = [];
     this.blockers = (level.blockers || []).map((b) => new Blocker(b));
@@ -218,8 +220,10 @@ class Game {
     const gateCrowded = this.visitors.filter((v) => v.y > 440).length >= 2;
     if (this.visitorSpawnTimer <= 0 && this.visitors.length < this.maxVisitors && !gateCrowded) {
       const targetEnc = this.enclosures[Math.floor(Math.random() * this.enclosures.length)];
-      this.visitors.push(new Visitor(480 + (Math.random() - 0.5) * 18, 520, targetEnc));
-      this.visitorSpawnTimer = level.visitorInterval || (level.id === 1 ? 7.5 : 4.2);
+      this.visitors.push(
+        new Visitor(480 + (Math.random() - 0.5) * 18, 520, targetEnc, level.visitorSpeedMultiplier || 1)
+      );
+      this.visitorSpawnTimer = level.visitorInterval || (level.id === 1 ? 7.5 : 3.6);
     }
 
     for (let i = this.visitors.length - 1; i >= 0; i--) {

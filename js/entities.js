@@ -118,6 +118,7 @@ class Enclosure {
     this.waste = [];
     this.wasteTimer = 10 + Math.random() * 10;
     this.cleanliness = 100;
+    this.warningThreshold = def.warningThreshold || 55;
     this.animals = def.animals.map((a, idx) => {
       const spacing = this.w / (def.animals.length + 1);
       const ax = this.x + spacing * (idx + 1);
@@ -156,8 +157,8 @@ class Enclosure {
         : this.animals.reduce((acc, a) => acc + a.hunger, 0) / this.animals.length;
     const avgHappiness = this.getAverageHappiness();
     const warnings = [];
-    if (this.waste.length >= 2 || this.cleanliness < 55) warnings.push("DIRTY");
-    if (avgHunger < 40) warnings.push("HUNGRY");
+    if (this.waste.length >= 2 || this.cleanliness < this.warningThreshold) warnings.push("DIRTY");
+    if (avgHunger < 45) warnings.push("HUNGRY");
     if (this.animals.length > this.capacity) warnings.push("CROWDED");
     if (this.animals.some((a) => a.foodType !== this.foodType)) warnings.push("UNSUITABLE");
 
@@ -178,11 +179,11 @@ class Enclosure {
 }
 
 class Visitor {
-  constructor(x, y, targetEnclosure) {
+  constructor(x, y, targetEnclosure, speedMultiplier = 1) {
     this.x = x;
     this.y = y;
     this.radius = 9;
-    this.speed = 55 + Math.random() * 18;
+    this.speed = (55 + Math.random() * 18) * speedMultiplier;
     this.mood = 100;
     this.targetEnclosure = targetEnclosure;
     this.viewX = targetEnclosure
